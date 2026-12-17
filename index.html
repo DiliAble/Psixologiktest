@@ -214,7 +214,6 @@
       box-shadow: none;
     }
 
-    /* Sticky progress bar */
     .sticky-progress {
       position: sticky;
       top: 12px;
@@ -436,7 +435,6 @@
       margin: 0 auto;
     }
 
-    /* Telefon va kichik ekranlar (<= 640px) */
     @media (max-width: 640px) {
       body {
         padding: 12px 10px 40px;
@@ -528,13 +526,12 @@
 </head>
 <body>
   <main class="wrapper">
-    <!-- 1-BOSQICH: KIRISH VA BAHOLASH SHKALASI -->
     <section class="panel" id="intro-view">
       <div class="top-pill">
         <span class="top-pill-dot"></span>
         Psixologik so‘rovnoma • 22 ta fikr
       </div>
-      <h1>Qaror qabul qilish sorovnomasi</h1>
+      <h1>Qaror Qabul Qilish Usullari So‘rovnomasi</h1>
       <p class="lead">
         Quyidagi fikrlarni diqqat bilan o‘qing va odatda qiyin yoki muhim qarorlar qabul qilayotganingizda o‘zingizni qanday tutishingizga qarab, har bir bandni baholang.
       </p>
@@ -572,7 +569,6 @@
       <button type="button" class="primary-btn" onclick="startQuiz()">Testni boshlash</button>
     </section>
 
-    <!-- 2-BOSQICH: 22 TA SAVOL -->
     <section class="panel hidden" id="quiz-view">
       <div class="sticky-progress">
         <div class="progress-row">
@@ -596,7 +592,6 @@
       </form>
     </section>
 
-    <!-- 3-BOSQICH: YAKUNIY OYNA (NATIJA KO'RSATILMAYDI) -->
     <section class="panel hidden" id="complete-view">
       <div class="done-view">
         <div class="done-icon">✓</div>
@@ -609,7 +604,7 @@
   </main>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyOkX83mpMZDFXglhKRDY6uHndR3KzXT0Xt8ui_R9iVYNVb-qo-6AcTy9Q3vX2_htNJ/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby0kX83mpMZDFxglhKRDY6uHndR3KzXT0Xt8ui_R9iVYNVb-qo-6AcTy9Q3vX2_htNJ/exec";
 
     const questions = [
       "Qaror qabul qilishda o‘zimni juda shoshilayotgandek his qilaman.",
