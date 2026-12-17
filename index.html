@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qaror Qabul Qilish Usullari So‘rovnomasi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 30px 15px;
+    }
+    .container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 760px;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(30, 58, 138, 0.08);
+      padding: 32px;
+      height: fit-content;
+    }
+    h1 { font-size: 24px; margin-bottom: 10px; color: #1e3a8a; }
+    p.subtitle { color: #4b5563; margin-bottom: 20px; font-size: 15px; line-height: 1.55; }
+    .legend-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .legend-box div { margin-bottom: 4px; }
+    .legend-box div:last-child { margin-bottom: 0; }
+    .input-group { margin-bottom: 20px; }
+    label.field-label { display: block; font-weight: 600; margin-bottom: 8px; color: #111827; }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus { outline: none; border-color: #2563eb; }
+    .btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: #1d4ed8; }
+    .btn:disabled { background: #93c5fd; cursor: not-allowed; }
+    .question-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .question-card.unanswered {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+    .question-text { font-weight: 600; margin-bottom: 12px; font-size: 15px; color: #111827; line-height: 1.45; }
+    .options { display: flex; gap: 10px; flex-wrap: wrap; }
+    .option-label {
+      flex: 1;
+      min-width: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 2px solid #d1d5db;
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .option-label:hover { border-color: #60a5fa; }
+    .option-label input { display: none; }
+    .option-label.selected {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #2563eb;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .error-msg { color: #dc2626; font-size: 14px; font-weight: 500; margin-bottom: 12px; display: none; }
+    .hidden { display: none; }
+    .success-box { text-align: center; padding: 36px 12px; }
+    .success-icon { font-size: 54px; margin-bottom: 16px; }
+    .success-box h2 { color: #166534; margin-bottom: 10px; font-size: 24px; }
+    .success-box p { color: #4b5563; line-height: 1.6; font-size: 15px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 1-bosqich: Yo'riqnoma va Ism-familiya -->
+  <div id="start-screen">
+    <h1>Psixologik So‘rovnoma</h1>
+    <p class="subtitle">
+      Quyidagi fikrlarni diqqat bilan o‘qing va odatda qiyin yoki muhim qarorlar qabul qilayotganingizda o‘zingizni qanday tutishingizga qarab, har bir bandni baholang. Test jami <b>22 ta</b> fikrdan iborat.
+    </p>
+
+    <div class="legend-box">
+      <div><b>0 ball</b> — Menga umuman to‘g‘ri kelmaydi</div>
+      <div><b>1 ball</b> — Ba’zan to‘g‘ri keladi</div>
+      <div><b>2 ball</b> — Menga juda to‘g‘ri keladi</div>
+    </div>
+
+    <div class="input-group">
+      <label class="field-label" for="fullName">Ism va familiyangiz</label>
+      <input type="text" id="fullName" placeholder="Masalan: Dilnoza Karimova" autocomplete="name">
+    </div>
+    <p class="error-msg" id="nameError">Iltimos, ism va familiyangizni kiriting.</p>
+    <button type="button" class="btn" onclick="startTest()">Testni boshlash</button>
+  </div>
+
+  <!-- 2-bosqich: 22 ta savol -->
+  <div id="quiz-screen" class="hidden">
+    <h1>So‘rovnoma savollari</h1>
+    <p class="subtitle" id="userGreeting"></p>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <form id="quizForm">
+      <div id="questionsContainer"></div>
+      <p class="error-msg" id="formError">Iltimos, barcha 22 ta savolga javob bering.</p>
+      <button type="submit" class="btn" id="submitBtn">Yakunlash va yuborish</button>
+    </form>
+  </div>
+
+  <!-- 3-bosqich: Natijasiz yakuniy oyna -->
+  <div id="thank-you-screen" class="hidden">
+    <div class="success-box">
+      <div class="success-icon">✅</div>
+      <h2>Rahmat!</h2>
+      <p>Javoblaringiz muvaffaqiyatli qabul qilindi va bazaga saqlandi. Sahifani yopishingiz mumkin.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // GOOGLE APPS SCRIPT WEB APP URL MANZILINI SHU YERGA QO'YING:
+  const SCRIPT_URL = "SCRIPT_URL_BU_YERGA";
+
+  const questions = [
+    "1. Qaror qabul qilishda o‘zimni juda shoshilayotgandek his qilaman.",
+    "2. Barcha muqobil variantlarni sinchiklab o‘ylab ko‘rishni yoqtiraman.",
+    "3. Qarorlarni boshqalarga qoldirishni afzal ko‘raman.",
+    "4. Qaror qabul qilishdan oldin barcha salbiy oqibatlarni ko‘rib chiqishga harakat qilaman.",
+    "5. Qaror qabul qilishni boshlashdan oldin uzoq vaqt cho‘zaman (ortga suraman).",
+    "6. Qaror qabul qilayotganda mening oldimda turgan barcha variantlar haqida o‘ylashni ma’qul ko‘raman.",
+    "7. Qaror qabul qilishim kerak bo‘lsa ham, uni qabul qilishni kechiktiraman.",
+    "8. Boshqalar men uchun qaror qabul qilsa, xursand bo‘laman.",
+    "9. Qaror qabul qilishdan oldin o‘zim uchun eng muhim maqsadlarni aniqlab olaman.",
+    "10. Qaror qabul qilishda har doim ikkilanib, vaqtni cho‘zaman.",
+    "11. Qaror qabul qilishim kerak bo‘lganda, o‘zimni xuddi o‘ng‘aysiz ahvolga tushib qolgandek (tuzoqqa tushgandek) his qilaman.",
+    "12. Agar qarorni boshqa birov qabul qilishi mumkin bo‘lsa, men bunga imkon beraman.",
+    "13. Menimcha, tezda qilingan qarordan ko‘ra, mayda-chuyda narsalarni ham ko‘rib chiqib, keyin qaror qabul qilish yaxshiroqdir.",
+    "14. Qaror qabul qilganimdan keyin ham, uni amalga oshirishni ortga surishga moyilman.",
+    "15. Qaror qabul qilishim kerak bo‘lganda, vahimaga tushib, to‘g‘ri fikrlay olmay qolaman.",
+    "16. Qaror qabul qilishga majbur bo‘lsam, avval uning barcha tafsilotlarini o‘rganib chiqaman.",
+    "17. Qaror qabul qilishni keyinga qoldirish uchun qo‘limdan kelganini qilaman.",
+    "18. Men qaror qabul qilishda mas’uliyatni o‘z zimmamga olishni xohlamayman.",
+    "19. Qaror qabul qilishga vaqtim yetarli bo‘lmaganda, juda xavotirga tushaman.",
+    "20. Men biror narsaga qaror qilishdan oldin, har doim uning ijobiy va salbiy tomonlarini solishtiraman.",
+    "21. Agar boshqa biror kishi menga qaraganda yaxshiroq biladigan bo‘lsa, qaror qabul qilishni unga topshiraman.",
+    "22. Qaror qabul qilishda men juda asabiylashaman va shoshqaloqlik bilan harakat qilaman."
+  ];
+
+  const optionLabelsText = {
+    0: "0 — Umuman to‘g‘ri kelmaydi",
+    1: "1 — Ba’zan to‘g‘ri keladi",
+    2: "2 — Juda to‘g‘ri keladi"
+  };
+
+  let userFullName = "";
+  const answers = new Array(questions.length).fill(null);
+
+  function startTest() {
+    const input = document.getElementById("fullName").value.trim();
+    const error = document.getElementById("nameError");
+
+    if (input.length < 3) {
+      error.style.display = "block";
+      return;
+    }
+
+    error.style.display = "none";
+    userFullName = input;
+
+    document.getElementById("userGreeting").textContent = `Ishtirokchi: ${userFullName}`;
+    document.getElementById("start-screen").classList.add("hidden");
+    document.getElementById("quiz-screen").classList.remove("hidden");
+
+    renderQuestions();
+  }
+
+  function renderQuestions() {
+    const container = document.getElementById("questionsContainer");
+    container.innerHTML = "";
+
+    questions.forEach((q, index) => {
+      const card = document.createElement("div");
+      card.className = "question-card";
+      card.id = `card-${index}`;
+      card.innerHTML = `
+        <div class="question-text">${q}</div>
+        <div class="options" id="options-${index}">
+          ${[0, 1, 2].map(val => `
+            <label class="option-label" onclick="selectOption(${index}, ${val}, this)">
+              <input type="radio" name="q${index}" value="${val}">
+              ${optionLabelsText[val]}
+            </label>
+          `).join("")}
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function selectOption(qIndex, value, labelEl) {
+    answers[qIndex] = value;
+
+    const card = document.getElementById(`card-${qIndex}`);
+    card.classList.remove("unanswered");
+
+    const parent = document.getElementById(`options-${qIndex}`);
+    parent.querySelectorAll(".option-label").forEach(el => el.classList.remove("selected"));
+    labelEl.classList.add("selected");
+
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const answeredCount = answers.filter(a => a !== null).length;
+    const percent = (answeredCount / questions.length) * 100;
+    document.getElementById("progressFill").style.width = `${percent}%`;
+  }
+
+  document.getElementById("quizForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    let firstUnanswered = -1;
+    answers.forEach((val, idx) => {
+      const card = document.getElementById(`card-${idx}`);
+      if (val === null) {
+        card.classList.add("unanswered");
+        if (firstUnanswered === -1) firstUnanswered = idx;
+      } else {
+        card.classList.remove("unanswered");
+      }
+    });
+
+    if (firstUnanswered !== -1) {
+      document.getElementById("formError").style.display = "block";
+      document.getElementById(`card-${firstUnanswered}`).scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    document.getElementById("formError").style.display = "none";
+    const submitBtn = document.getElementById("submitBtn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Yuborilmoqda...";
+
+    const totalScore = answers.reduce((sum, val) => sum + val, 0);
+
+    const payload = {
+      fullName: userFullName,
+      totalScore: totalScore,
+      answers: answers
+    };
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("thank-you-screen").classList.remove("hidden");
+    } catch (err) {
+      alert("Yuborishda xatolik yuz berdi. Internetni tekshirib qayta urinib ko‘ring.");
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Yakunlash va yuborish";
+    }
+  });
+</script>
+
+</body>
+</html>
