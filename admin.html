@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Natijalari Paneli — Excel Eksport</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef3f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --ink-sub: #475569;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --green-border: #bbf7d0;
+      --border: #e2e8f0;
+      --shadow: 0 18px 40px -15px rgba(15, 23, 42, 0.09);
+      --r-xl: 20px;
+      --r-md: 11px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 26px 16px 48px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow);
+      padding: 26px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    h1 { font-size: clamp(20px, 3vw, 26px); font-weight: 700; margin-bottom: 4px; }
+    .sub { font-size: 14px; color: var(--ink-sub); }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn:hover { background: var(--surface-soft); }
+
+    .btn-excel {
+      background: linear-gradient(135deg, #166534, var(--green));
+      color: #fff;
+      border: none;
+      box-shadow: 0 6px 16px -4px rgba(21, 128, 61, 0.35);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .stat-k { font-size: 12.5px; color: var(--ink-sub); margin-bottom: 4px; }
+    .stat-v { font-size: 22px; font-weight: 700; color: var(--primary); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .search {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 14px;
+      font-size: 14.5px;
+      font-family: inherit;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-md);
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    .search:focus { outline: none; border-color: var(--primary); background: #fff; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-weight: 700;
+      color: var(--ink);
+      position: sticky;
+      top: 0;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fbff; }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--ink-sub);
+      font-size: 14.5px;
+    }
+
+    @media (max-width: 640px) {
+      .panel { padding: 18px 14px; border-radius: 16px; }
+      .stats { grid-template-columns: 1fr; }
+      .actions { width: 100%; }
+      .btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="panel">
+      <div class="top-bar">
+        <div>
+          <h1>Test Javoblari Boshqaruv Paneli</h1>
+          <p class="sub">22 ta savol natijalari va Excel (.xlsx) formatida yuklab olish</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-excel" onclick="exportToExcel()">Excel (.xlsx) yuklab olish</button>
+          <button type="button" class="btn btn-primary" onclick="loadAllData()">Yangilash</button>
+          <a
+            class="btn"
+            href="https://docs.google.com/spreadsheets/d/1qA5xFNxZFhffR4KSyAa0_FPckCl6b_J3XV_5C3Gr-TY/edit"
+            target="_blank"
+            rel="noopener"
+          >Google Sheets’ni ochish</a>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-k">Jami ishtirokchilar</div>
+          <div class="stat-v" id="totalCount">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-k">O‘rtacha umumiy ball</div>
+          <div class="stat-v" id="avgScore">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-k">Eng yuqori ball (max 44)</div>
+          <div class="stat-v" id="maxScore">0</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" class="search" id="searchInput" placeholder="Ism yoki familiya bo‘yicha qidirish..." oninput="renderTable()">
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="tableHead"></tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "psixologik_test_submissions_v1";
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1qA5xFNxZFhffR4KSyAa0_FPckCl6b_J3XV_5C3Gr-TY/export?format=csv&gid=0";
+
+    let records = [];
+
+    function parseCsvLine(line) {
+      const result = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          result.push(cur);
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur);
+      return result;
+    }
+
+    async function fetchSheetRecords() {
+      try {
+        const res = await fetch(SHEET_CSV_URL);
+        if (!res.ok) return [];
+        const text = await res.text();
+        if (!text || text.trim().startsWith("<!DOCTYPE")) return [];
+        const lines = text.trim().split(/\r?\n/);
+        if (lines.length < 2) return [];
+        const rows = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          if (cols.length < 3) continue;
+          const ans = [];
+          for (let j = 3; j < 25; j++) {
+            const num = Number(cols[j]);
+            ans.push(Number.isFinite(num) ? num : "");
+          }
+          rows.push({
+            timestamp: cols[0] || "",
+            fullName: cols[1] || "Noma'lum",
+            totalScore: Number(cols[2] || 0),
+            answers: ans
+          });
+        }
+        return rows;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function getLocalRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function loadAllData() {
+      const sheetRows = await fetchSheetRecords();
+      const localRows = getLocalRecords();
+
+      const seen = new Set();
+      const merged = [];
+
+      [...sheetRows, ...localRows].forEach(r => {
+        const key = `${r.timestamp}|${r.fullName}|${r.totalScore}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          merged.push(r);
+        }
+      });
+
+      records = merged;
+      updateStats();
+      renderTable();
+    }
+
+    function updateStats() {
+      document.getElementById("totalCount").textContent = records.length;
+      if (!records.length) {
+        document.getElementById("avgScore").textContent = "0";
+        document.getElementById("maxScore").textContent = "0";
+        return;
+      }
+      const sum = records.reduce((acc, r) => acc + Number(r.totalScore || 0), 0);
+      const max = Math.max(...records.map(r => Number(r.totalScore || 0)));
+      document.getElementById("avgScore").textContent = (sum / records.length).toFixed(1);
+      document.getElementById("maxScore").textContent = max;
+    }
+
+    function buildHeaders() {
+      const head = document.getElementById("tableHead");
+      const cols = ["№", "Sana va vaqt", "Ism va familiya", "Umumiy ball"];
+      for (let i = 1; i <= 22; i++) cols.push(`S${i}`);
+      head.innerHTML = cols.map(c => `<th>${c}</th>`).join("");
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      return isNaN(d.getTime()) ? iso : d.toLocaleString("uz-UZ");
+    }
+
+    function renderTable() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = records.filter(r => (r.fullName || "").toLowerCase().includes(q));
+      const tbody = document.getElementById("tableBody");
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="26" class="empty">Hozircha ko‘rsatiladigan javoblar topilmadi.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r, idx) => {
+        const ansCells = Array.from({ length: 22 }, (_, i) => `<td>${r.answers && r.answers[i] !== undefined ? r.answers[i] : ""}</td>`).join("");
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${formatDate(r.timestamp)}</td>
+            <td><b>${r.fullName}</b></td>
+            <td><b>${r.totalScore}</b></td>
+            ${ansCells}
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportToExcel() {
+      if (!records.length) {
+        alert("Eksport qilish uchun javoblar mavjud emas.");
+        return;
+      }
+
+      const headers = ["Sana va vaqt", "Ism va familiya", "Umumiy ball"];
+      for (let i = 1; i <= 22; i++) headers.push(`S${i}`);
+
+      const rows = records.map(r => {
+        const row = [formatDate(r.timestamp), r.fullName, Number(r.totalScore || 0)];
+        for (let i = 0; i < 22; i++) {
+          row.push(r.answers && r.answers[i] !== undefined ? r.answers[i] : "");
+        }
+        return row;
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Natijalar");
+      XLSX.writeFile(wb, "psixologik_test_natijalari.xlsx");
+    }
+
+    buildHeaders();
+    loadAllData();
+  </script>
+</body>
+</html>
