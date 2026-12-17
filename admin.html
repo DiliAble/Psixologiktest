@@ -62,7 +62,7 @@
 
     .wrap {
       width: 100%;
-      max-width: 1340px;
+      max-width: 1360px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -130,13 +130,30 @@
       border: none;
     }
 
-    .btn-hide-stat {
+    .btn-del-stat {
       background: var(--danger-soft);
       color: var(--danger);
       border: 1px solid var(--danger-border);
     }
 
-    .btn-hide-stat:hover {
+    .btn-del-stat:hover {
+      background: #fee2e2;
+    }
+
+    .btn-del-row {
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--danger-border);
+      background: var(--danger-soft);
+      color: var(--danger);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-del-row:hover {
       background: #fee2e2;
     }
 
@@ -280,11 +297,11 @@
       <div class="top-bar">
         <div>
           <h1>Test Natijalari, Xodim Tiplari va Statistika</h1>
-          <p class="sub">Kimlar test ishlagani, qaysi tipga mos kelishi va umumiy statistika bitta Excel faylga yuklanadi</p>
+          <p class="sub">Har bir xodimni donalab o‘chirish, statistikani to‘liq o‘chirish va ikkalasini bitta Excel faylga yuklash</p>
         </div>
         <div class="actions">
           <button type="button" class="btn btn-excel" onclick="downloadCombinedExcel()">Statistika va ro‘yxatni Excel’ga yuklash</button>
-          <button type="button" class="btn btn-hide-stat" id="toggleStatBtnTop" onclick="toggleStatisticsSection()">Statistikani yashirish</button>
+          <button type="button" class="btn btn-del-stat" onclick="deleteStatisticsCompletely()">Statistikani o‘chirish</button>
           <button type="button" class="btn btn-primary" onclick="loadAllData()">Yangilash</button>
           <a
             class="btn"
@@ -344,7 +361,7 @@
         </div>
         <div class="actions">
           <button type="button" class="btn btn-excel" onclick="downloadCombinedExcel()">Ikkalasini bitta Excel’ga yuklash</button>
-          <button type="button" class="btn btn-hide-stat" id="toggleStatBtnSec" onclick="toggleStatisticsSection()">Statistikani yashirish</button>
+          <button type="button" class="btn btn-del-stat" onclick="deleteStatisticsCompletely()">Statistikani o‘chirish</button>
         </div>
       </div>
 
@@ -387,6 +404,7 @@
 
   <script>
     const STORAGE_KEY = "psixologik_test_submissions_v1";
+    const DELETED_KEYS_STORAGE = "psixologik_test_deleted_keys_v1";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1qA5xFNxZFhffR4KSyAa0_FPckCl6b_J3XV_5C3Gr-TY/export?format=csv&gid=0";
 
     const VIGILANCE_ITEMS = [2, 4, 6, 9, 13, 16, 20];
@@ -397,23 +415,71 @@
     const TYPE_BALANCED = "Muvozanatlashgan / Aralash tip";
 
     let records = [];
-    let isStatisticsHidden = false;
+    let statisticsDeleted = false;
 
-    function toggleStatisticsSection() {
-      isStatisticsHidden = !isStatisticsHidden;
-      const sec = document.getElementById("statistics-section");
-      const btnTop = document.getElementById("toggleStatBtnTop");
-      const btnSec = document.getElementById("toggleStatBtnSec");
+    function getRecordKey(r) {
+      const ansStr = Array.isArray(r.answers) ? r.answers.join(",") : "";
+      return `${r.timestamp || ""}|${r.fullName || ""}|${Number(r.totalScore || 0)}|${ansStr}`;
+    }
 
-      if (isStatisticsHidden) {
-        sec.classList.add("hidden");
-        btnTop.textContent = "Statistikani ko‘rsatish";
-        if (btnSec) btnSec.textContent = "Statistikani ko‘rsatish";
-      } else {
-        sec.classList.remove("hidden");
-        btnTop.textContent = "Statistikani yashirish";
-        if (btnSec) btnSec.textContent = "Statistikani yashirish";
+    function getDeletedKeys() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(DELETED_KEYS_STORAGE) || "[]");
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) {
+        return new Set();
       }
+    }
+
+    function addDeletedKey(key) {
+      const set = getDeletedKeys();
+      set.add(key);
+      try {
+        localStorage.setItem(DELETED_KEYS_STORAGE, JSON.stringify(Array.from(set)));
+      } catch (e) {}
+    }
+
+    function deleteParticipantByIndex(filteredIndex) {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = records.filter(r =>
+        (r.fullName || "").toLowerCase().includes(query) ||
+        (r.userType || "").toLowerCase().includes(query)
+      );
+
+      const target = filtered[filteredIndex];
+      if (!target) return;
+
+      const confirmed = confirm(`"${target.fullName}" ismli xodim natijasini o‘chirishni tasdiqlaysizmi?`);
+      if (!confirmed) return;
+
+      const targetKey = getRecordKey(target);
+      addDeletedKey(targetKey);
+
+      try {
+        const localRaw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (Array.isArray(localRaw)) {
+          const updatedLocal = localRaw.filter(item => getRecordKey(enrichRecord(item)) !== targetKey);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedLocal));
+        }
+      } catch (e) {}
+
+      records = records.filter(r => getRecordKey(r) !== targetKey);
+      document.getElementById("syncStatus").textContent =
+        `"${target.fullName}" o‘chirildi (${records.length} ta xodim qoldi).`;
+      renderAll();
+    }
+
+    function deleteStatisticsCompletely() {
+      const confirmed = confirm("Statistika bo‘limini to‘liq o‘chirishni tasdiqlaysizmi?");
+      if (!confirmed) return;
+
+      statisticsDeleted = true;
+      document.getElementById("statistics-section").remove();
+      document.getElementById("mVigilanceCount").textContent = "—";
+      document.getElementById("mBuckpassCount").textContent = "—";
+      document.getElementById("mBalancedCount").textContent = "—";
+      document.getElementById("syncStatus").textContent =
+        "Statistika butunlay o‘chirildi. Xodimlar ro‘yxati saqlab qolindi.";
     }
 
     function calcScaleScore(answers, itemNumbers) {
@@ -529,12 +595,13 @@
       document.getElementById("syncStatus").textContent = "Ma’lumotlar yangilanmoqda...";
       const sheetRes = await fetchSheetRecords();
       const localRows = getLocalRecords();
+      const deletedSet = getDeletedKeys();
 
       const seen = new Set();
       const merged = [];
       [...sheetRes.rows, ...localRows].forEach(r => {
-        const key = `${r.timestamp}|${r.fullName}|${r.totalScore}|${r.answers.join(",")}`;
-        if (!seen.has(key)) {
+        const key = getRecordKey(r);
+        if (!seen.has(key) && !deletedSet.has(key)) {
           seen.add(key);
           merged.push(r);
         }
@@ -562,6 +629,7 @@
       for (let i = 1; i <= 22; i++) {
         baseCols.push({ label: `S${i}`, cls: "" });
       }
+      baseCols.push({ label: "Amal", cls: "" });
       head.innerHTML = baseCols.map(c => `<th class="${c.cls}">${c.label}</th>`).join("");
     }
 
@@ -632,13 +700,16 @@
 
       const typeSummary = buildTypeSummary(filtered);
       document.getElementById("mTotalCount").textContent = filtered.length;
-      document.getElementById("mVigilanceCount").textContent = typeSummary[0].count;
-      document.getElementById("mBuckpassCount").textContent = typeSummary[1].count;
-      document.getElementById("mBalancedCount").textContent = typeSummary[2].count;
+
+      if (!statisticsDeleted) {
+        document.getElementById("mVigilanceCount").textContent = typeSummary[0].count;
+        document.getElementById("mBuckpassCount").textContent = typeSummary[1].count;
+        document.getElementById("mBalancedCount").textContent = typeSummary[2].count;
+      }
 
       const tbody = document.getElementById("resultsBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="29" class="empty">Hozircha javoblar topilmadi.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="30" class="empty">Hozircha javoblar topilmadi.</td></tr>`;
       } else {
         tbody.innerHTML = filtered.map((r, idx) => {
           const ansCells = Array.from({ length: 22 }, (_, i) => {
@@ -655,43 +726,50 @@
               <td class="scale-val">${r.vigilanceScore}</td>
               <td class="scale-val">${r.buckpassScore}</td>
               ${ansCells}
+              <td><button type="button" class="btn-del-row" onclick="deleteParticipantByIndex(${idx})">O‘chirish</button></td>
             </tr>
           `;
         }).join("");
       }
 
-      document.getElementById("typeStatsBody").innerHTML = typeSummary.map(item => `
-        <tr>
-          <td><b>${item.name}</b></td>
-          <td>${item.rule}</td>
-          <td><b>${item.count}</b></td>
-          <td>${item.pct}%</td>
-          <td>${item.avgVig}</td>
-          <td>${item.avgBuck}</td>
-        </tr>
-      `).join("");
+      if (!statisticsDeleted) {
+        const typeBodyEl = document.getElementById("typeStatsBody");
+        const scaleBodyEl = document.getElementById("scaleStatsBody");
+        if (typeBodyEl && scaleBodyEl) {
+          typeBodyEl.innerHTML = typeSummary.map(item => `
+            <tr>
+              <td><b>${item.name}</b></td>
+              <td>${item.rule}</td>
+              <td><b>${item.count}</b></td>
+              <td>${item.pct}%</td>
+              <td>${item.avgVig}</td>
+              <td>${item.avgBuck}</td>
+            </tr>
+          `).join("");
 
-      const totStats = computeMetricStats(filtered, r => Number(r.totalScore || 0));
-      const vigStats = computeMetricStats(filtered, r => Number(r.vigilanceScore || 0));
-      const buckStats = computeMetricStats(filtered, r => Number(r.buckpassScore || 0));
+          const totStats = computeMetricStats(filtered, r => Number(r.totalScore || 0));
+          const vigStats = computeMetricStats(filtered, r => Number(r.vigilanceScore || 0));
+          const buckStats = computeMetricStats(filtered, r => Number(r.buckpassScore || 0));
 
-      const scaleRows = [
-        { name: "Umumiy ball (22 savol)", items: "1 – 22", s: totStats },
-        { name: "Hushyorlik (Vigilance)", items: VIGILANCE_ITEMS.join(", "), s: vigStats },
-        { name: "Mas’uliyatdan qochish (Buck-passing)", items: BUCKPASS_ITEMS.join(", "), s: buckStats }
-      ];
+          const scaleRows = [
+            { name: "Umumiy ball (22 savol)", items: "1 – 22", s: totStats },
+            { name: "Hushyorlik (Vigilance)", items: VIGILANCE_ITEMS.join(", "), s: vigStats },
+            { name: "Mas’uliyatdan qochish (Buck-passing)", items: BUCKPASS_ITEMS.join(", "), s: buckStats }
+          ];
 
-      document.getElementById("scaleStatsBody").innerHTML = scaleRows.map(row => `
-        <tr>
-          <td><b>${row.name}</b></td>
-          <td>${row.items}</td>
-          <td>${row.s.count}</td>
-          <td>${row.s.sum}</td>
-          <td><b>${row.s.avg}</b></td>
-          <td>${row.s.min}</td>
-          <td>${row.s.max}</td>
-        </tr>
-      `).join("");
+          scaleBodyEl.innerHTML = scaleRows.map(row => `
+            <tr>
+              <td><b>${row.name}</b></td>
+              <td>${row.items}</td>
+              <td>${row.s.count}</td>
+              <td>${row.s.sum}</td>
+              <td><b>${row.s.avg}</b></td>
+              <td>${row.s.min}</td>
+              <td>${row.s.max}</td>
+            </tr>
+          `).join("");
+        }
+      }
     }
 
     function buildParticipantsSheetRows(list) {
@@ -764,9 +842,11 @@
       if (window.XLSX && typeof window.XLSX.utils !== "undefined") {
         const wb = window.XLSX.utils.book_new();
         const ws1 = window.XLSX.utils.aoa_to_sheet(participantsAoa);
-        const ws2 = window.XLSX.utils.aoa_to_sheet(statsAoa);
         window.XLSX.utils.book_append_sheet(wb, ws1, "Xodimlar va Tiplar");
-        window.XLSX.utils.book_append_sheet(wb, ws2, "Statistika");
+        if (!statisticsDeleted) {
+          const ws2 = window.XLSX.utils.aoa_to_sheet(statsAoa);
+          window.XLSX.utils.book_append_sheet(wb, ws2, "Statistika");
+        }
         window.XLSX.writeFile(wb, "psixologik_test_hisobot.xlsx");
         return;
       }
@@ -781,6 +861,10 @@
         .map(r => "<tr>" + r.map(c => `<td>${esc(c)}</td>`).join("") + "</tr>")
         .join("");
 
+      const statsBlockHtml = statisticsDeleted
+        ? ""
+        : "<br><h3>Statistika</h3><table>" + toHtmlRows(statsAoa) + "</table>";
+
       const htmlDoc =
         '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
         'xmlns:x="urn:schemas-microsoft-com:office:excel" ' +
@@ -788,7 +872,7 @@
         '<head><meta charset="UTF-8"></head>' +
         "<body>" +
         "<h3>Xodimlar va Tiplar</h3><table>" + toHtmlRows(participantsAoa) + "</table>" +
-        "<br><h3>Statistika</h3><table>" + toHtmlRows(statsAoa) + "</table>" +
+        statsBlockHtml +
         "</body></html>";
 
       const blob = new Blob(["\ufeff" + htmlDoc], {
