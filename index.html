@@ -3,319 +3,739 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Qaror Qabul Qilish Usullari So‘rovnomasi</title>
+  <title>Psixologik So‘rovnoma — Qaror Qabul Qilish</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    :root {
+      --bg-page: #f4f6fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #3b82f6;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fca5a5;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 32px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
-      color: #1f2937;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(99, 102, 241, 0.08), transparent 45%),
+        var(--bg-page);
+      color: var(--text-main);
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 30px 15px;
+      padding: 28px 16px 48px;
+      -webkit-font-smoothing: antialiased;
     }
-    .container {
-      background: #ffffff;
+
+    .app-shell {
       width: 100%;
-      max-width: 760px;
-      border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(30, 58, 138, 0.08);
-      padding: 32px;
-      height: fit-content;
+      max-width: 780px;
+      margin: 0 auto;
     }
-    h1 { font-size: 24px; margin-bottom: 10px; color: #1e3a8a; }
-    p.subtitle { color: #4b5563; margin-bottom: 20px; font-size: 15px; line-height: 1.55; }
-    .legend-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 22px;
-      font-size: 14px;
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      padding: 36px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      letter-spacing: 0.01em;
+    }
+
+    h1 {
+      font-size: clamp(22px, 3.4vw, 30px);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 15px;
       line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 24px;
     }
-    .legend-box div { margin-bottom: 4px; }
-    .legend-box div:last-child { margin-bottom: 0; }
-    .input-group { margin-bottom: 20px; }
-    label.field-label { display: block; font-weight: 600; margin-bottom: 8px; color: #111827; }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .legend-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .legend-score {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .legend-desc {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
     input[type="text"] {
       width: 100%;
-      padding: 12px 14px;
-      border: 2px solid #cbd5e1;
-      border-radius: 10px;
+      padding: 14px 16px;
       font-size: 16px;
-      transition: border-color 0.2s;
+      font-family: inherit;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
     }
-    input[type="text"]:focus { outline: none; border-color: #2563eb; }
+
+    input[type="text"]:focus {
+      outline: none;
+      background: var(--bg-card);
+      border-color: var(--primary-border);
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.14);
+    }
+
     .btn {
-      background: #2563eb;
-      color: #ffffff;
-      border: none;
-      padding: 14px 24px;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-      transition: background 0.2s;
-    }
-    .btn:hover { background: #1d4ed8; }
-    .btn:disabled { background: #93c5fd; cursor: not-allowed; }
-    .question-card {
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .question-card.unanswered {
-      border-color: #fca5a5;
-      background: #fef2f2;
-    }
-    .question-text { font-weight: 600; margin-bottom: 12px; font-size: 15px; color: #111827; line-height: 1.45; }
-    .options { display: flex; gap: 10px; flex-wrap: wrap; }
-    .option-label {
-      flex: 1;
-      min-width: 110px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      background: #ffffff;
-      border: 2px solid #d1d5db;
-      border-radius: 8px;
-      padding: 10px 12px;
-      cursor: pointer;
+      gap: 8px;
+      width: 100%;
+      padding: 15px 24px;
+      font-size: 15.5px;
       font-weight: 600;
-      font-size: 14px;
-      transition: all 0.2s;
-      user-select: none;
+      font-family: inherit;
+      color: #ffffff;
+      background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     }
-    .option-label:hover { border-color: #60a5fa; }
-    .option-label input { display: none; }
-    .option-label.selected {
-      background: #eff6ff;
-      border-color: #2563eb;
-      color: #1d4ed8;
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.34);
     }
-    .progress-bar {
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Sticky progress bar on quiz screen */
+    .sticky-header {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+      margin-bottom: 10px;
+    }
+
+    .participant-name {
+      font-weight: 600;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .progress-count {
+      font-weight: 600;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .progress-track {
       width: 100%;
       height: 8px;
-      background: #e5e7eb;
+      background: #e2e8f0;
       border-radius: 999px;
-      margin-bottom: 20px;
       overflow: hidden;
     }
+
     .progress-fill {
       height: 100%;
-      background: #2563eb;
       width: 0%;
-      transition: width 0.3s ease;
+      background: linear-gradient(90deg, #1e40af, #3b82f6);
+      border-radius: 999px;
+      transition: width 0.28s ease;
     }
-    .error-msg { color: #dc2626; font-size: 14px; font-weight: 500; margin-bottom: 12px; display: none; }
-    .hidden { display: none; }
-    .success-box { text-align: center; padding: 36px 12px; }
-    .success-icon { font-size: 54px; margin-bottom: 16px; }
-    .success-box h2 { color: #166534; margin-bottom: 10px; font-size: 24px; }
-    .success-box p { color: #4b5563; line-height: 1.6; font-size: 15px; }
+
+    .question-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .question-card.answered {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    .question-card.unanswered {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+    }
+
+    .question-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .q-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .question-text {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .option-label {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 3px;
+      padding: 11px 10px;
+      min-height: 54px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.16s ease;
+    }
+
+    .option-label:hover {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+    }
+
+    .option-label input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .option-code {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .option-text {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-soft);
+      line-height: 1.3;
+    }
+
+    .option-label.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .option-label.selected .option-code,
+    .option-label.selected .option-text {
+      color: var(--primary);
+    }
+
+    .error-banner {
+      display: none;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .submit-area {
+      margin-top: 22px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .thank-you-box {
+      text-align: center;
+      padding: 28px 12px;
+    }
+
+    .success-badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 32px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      border: 2px solid #bbf7d0;
+    }
+
+    .thank-you-box h2 {
+      font-size: 24px;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .thank-you-box p {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text-muted);
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* Telefon va kichik ekranlar uchun moslashuv */
+    @media (max-width: 640px) {
+      body {
+        padding: 14px 10px 36px;
+      }
+
+      .card {
+        padding: 22px 16px;
+        border-radius: 16px;
+      }
+
+      .subtitle {
+        font-size: 14px;
+        margin-bottom: 18px;
+      }
+
+      .legend-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+      }
+
+      .legend-score {
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+
+      .sticky-header {
+        top: 6px;
+        padding: 12px 14px;
+      }
+
+      .question-card {
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+
+      .question-text {
+        font-size: 14.5px;
+      }
+
+      .options-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .option-label {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 12px 14px;
+        min-height: 48px;
+        text-align: left;
+      }
+
+      .option-code {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 2px 8px;
+        font-size: 13px;
+      }
+
+      .option-label.selected .option-code {
+        background: #ffffff;
+        border-color: var(--primary-border);
+      }
+
+      .option-text {
+        font-size: 13.5px;
+      }
+
+      .btn {
+        padding: 14px 18px;
+        font-size: 15px;
+      }
+    }
   </style>
 </head>
 <body>
+  <main class="app-shell">
+    <!-- 1-BOSQICH: KIRISH VA YO'RIQNOMA -->
+    <section class="card" id="start-screen">
+      <div class="badge">Psixologik diagnostika • 22 savol</div>
+      <h1>Qaror Qabul Qilish Usullari So‘rovnomasi</h1>
+      <p class="subtitle">
+        Quyidagi fikrlarni diqqat bilan o‘qing va odatda qiyin yoki muhim qarorlar qabul qilayotganingizda o‘zingizni qanday tutishingizga qarab, har bir bandni baholang.
+      </p>
 
-<div class="container">
-  <!-- 1-bosqich: Yo'riqnoma va Ism-familiya -->
-  <div id="start-screen">
-    <h1>Psixologik So‘rovnoma</h1>
-    <p class="subtitle">
-      Quyidagi fikrlarni diqqat bilan o‘qing va odatda qiyin yoki muhim qarorlar qabul qilayotganingizda o‘zingizni qanday tutishingizga qarab, har bir bandni baholang. Test jami <b>22 ta</b> fikrdan iborat.
-    </p>
-
-    <div class="legend-box">
-      <div><b>0 ball</b> — Menga umuman to‘g‘ri kelmaydi</div>
-      <div><b>1 ball</b> — Ba’zan to‘g‘ri keladi</div>
-      <div><b>2 ball</b> — Menga juda to‘g‘ri keladi</div>
-    </div>
-
-    <div class="input-group">
-      <label class="field-label" for="fullName">Ism va familiyangiz</label>
-      <input type="text" id="fullName" placeholder="Masalan: Dilnoza Karimova" autocomplete="name">
-    </div>
-    <p class="error-msg" id="nameError">Iltimos, ism va familiyangizni kiriting.</p>
-    <button type="button" class="btn" onclick="startTest()">Testni boshlash</button>
-  </div>
-
-  <!-- 2-bosqich: 22 ta savol -->
-  <div id="quiz-screen" class="hidden">
-    <h1>So‘rovnoma savollari</h1>
-    <p class="subtitle" id="userGreeting"></p>
-    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-
-    <form id="quizForm">
-      <div id="questionsContainer"></div>
-      <p class="error-msg" id="formError">Iltimos, barcha 22 ta savolga javob bering.</p>
-      <button type="submit" class="btn" id="submitBtn">Yakunlash va yuborish</button>
-    </form>
-  </div>
-
-  <!-- 3-bosqich: Natijasiz yakuniy oyna -->
-  <div id="thank-you-screen" class="hidden">
-    <div class="success-box">
-      <div class="success-icon">✅</div>
-      <h2>Rahmat!</h2>
-      <p>Javoblaringiz muvaffaqiyatli qabul qilindi va bazaga saqlandi. Sahifani yopishingiz mumkin.</p>
-    </div>
-  </div>
-</div>
-
-<script>
-  // GOOGLE APPS SCRIPT WEB APP URL MANZILINI SHU YERGA QO'YING:
-  const SCRIPT_URL = "SCRIPT_URL_BU_YERGA";
-
-  const questions = [
-    "1. Qaror qabul qilishda o‘zimni juda shoshilayotgandek his qilaman.",
-    "2. Barcha muqobil variantlarni sinchiklab o‘ylab ko‘rishni yoqtiraman.",
-    "3. Qarorlarni boshqalarga qoldirishni afzal ko‘raman.",
-    "4. Qaror qabul qilishdan oldin barcha salbiy oqibatlarni ko‘rib chiqishga harakat qilaman.",
-    "5. Qaror qabul qilishni boshlashdan oldin uzoq vaqt cho‘zaman (ortga suraman).",
-    "6. Qaror qabul qilayotganda mening oldimda turgan barcha variantlar haqida o‘ylashni ma’qul ko‘raman.",
-    "7. Qaror qabul qilishim kerak bo‘lsa ham, uni qabul qilishni kechiktiraman.",
-    "8. Boshqalar men uchun qaror qabul qilsa, xursand bo‘laman.",
-    "9. Qaror qabul qilishdan oldin o‘zim uchun eng muhim maqsadlarni aniqlab olaman.",
-    "10. Qaror qabul qilishda har doim ikkilanib, vaqtni cho‘zaman.",
-    "11. Qaror qabul qilishim kerak bo‘lganda, o‘zimni xuddi o‘ng‘aysiz ahvolga tushib qolgandek (tuzoqqa tushgandek) his qilaman.",
-    "12. Agar qarorni boshqa birov qabul qilishi mumkin bo‘lsa, men bunga imkon beraman.",
-    "13. Menimcha, tezda qilingan qarordan ko‘ra, mayda-chuyda narsalarni ham ko‘rib chiqib, keyin qaror qabul qilish yaxshiroqdir.",
-    "14. Qaror qabul qilganimdan keyin ham, uni amalga oshirishni ortga surishga moyilman.",
-    "15. Qaror qabul qilishim kerak bo‘lganda, vahimaga tushib, to‘g‘ri fikrlay olmay qolaman.",
-    "16. Qaror qabul qilishga majbur bo‘lsam, avval uning barcha tafsilotlarini o‘rganib chiqaman.",
-    "17. Qaror qabul qilishni keyinga qoldirish uchun qo‘limdan kelganini qilaman.",
-    "18. Men qaror qabul qilishda mas’uliyatni o‘z zimmamga olishni xohlamayman.",
-    "19. Qaror qabul qilishga vaqtim yetarli bo‘lmaganda, juda xavotirga tushaman.",
-    "20. Men biror narsaga qaror qilishdan oldin, har doim uning ijobiy va salbiy tomonlarini solishtiraman.",
-    "21. Agar boshqa biror kishi menga qaraganda yaxshiroq biladigan bo‘lsa, qaror qabul qilishni unga topshiraman.",
-    "22. Qaror qabul qilishda men juda asabiylashaman va shoshqaloqlik bilan harakat qilaman."
-  ];
-
-  const optionLabelsText = {
-    0: "0 — Umuman to‘g‘ri kelmaydi",
-    1: "1 — Ba’zan to‘g‘ri keladi",
-    2: "2 — Juda to‘g‘ri keladi"
-  };
-
-  let userFullName = "";
-  const answers = new Array(questions.length).fill(null);
-
-  function startTest() {
-    const input = document.getElementById("fullName").value.trim();
-    const error = document.getElementById("nameError");
-
-    if (input.length < 3) {
-      error.style.display = "block";
-      return;
-    }
-
-    error.style.display = "none";
-    userFullName = input;
-
-    document.getElementById("userGreeting").textContent = `Ishtirokchi: ${userFullName}`;
-    document.getElementById("start-screen").classList.add("hidden");
-    document.getElementById("quiz-screen").classList.remove("hidden");
-
-    renderQuestions();
-  }
-
-  function renderQuestions() {
-    const container = document.getElementById("questionsContainer");
-    container.innerHTML = "";
-
-    questions.forEach((q, index) => {
-      const card = document.createElement("div");
-      card.className = "question-card";
-      card.id = `card-${index}`;
-      card.innerHTML = `
-        <div class="question-text">${q}</div>
-        <div class="options" id="options-${index}">
-          ${[0, 1, 2].map(val => `
-            <label class="option-label" onclick="selectOption(${index}, ${val}, this)">
-              <input type="radio" name="q${index}" value="${val}">
-              ${optionLabelsText[val]}
-            </label>
-          `).join("")}
+      <div class="legend-grid">
+        <div class="legend-item">
+          <span class="legend-score">0 ball</span>
+          <div class="legend-desc">Menga umuman to‘g‘ri kelmaydi</div>
         </div>
-      `;
-      container.appendChild(card);
-    });
-  }
+        <div class="legend-item">
+          <span class="legend-score">1 ball</span>
+          <div class="legend-desc">Ba’zan to‘g‘ri keladi</div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-score">2 ball</span>
+          <div class="legend-desc">Menga juda to‘g‘ri keladi</div>
+        </div>
+      </div>
 
-  function selectOption(qIndex, value, labelEl) {
-    answers[qIndex] = value;
+      <div class="input-group">
+        <label class="field-label" for="fullName">Ism va familiyangiz</label>
+        <input type="text" id="fullName" placeholder="Masalan: Azizbek Karimov" autocomplete="name">
+      </div>
 
-    const card = document.getElementById(`card-${qIndex}`);
-    card.classList.remove("unanswered");
+      <div class="error-banner" id="nameError">
+        Iltimos, davom etish uchun ism va familiyangizni to‘liq kiriting.
+      </div>
 
-    const parent = document.getElementById(`options-${qIndex}`);
-    parent.querySelectorAll(".option-label").forEach(el => el.classList.remove("selected"));
-    labelEl.classList.add("selected");
+      <button type="button" class="btn" onclick="startTest()">Testni boshlash</button>
+    </section>
 
-    updateProgress();
-  }
+    <!-- 2-BOSQICH: 22 TA SAVOL -->
+    <section class="card hidden" id="quiz-screen">
+      <div class="sticky-header">
+        <div class="progress-meta">
+          <span class="participant-name" id="userGreeting">Ishtirokchi</span>
+          <span class="progress-count" id="progressText">0 / 22 javob</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
 
-  function updateProgress() {
-    const answeredCount = answers.filter(a => a !== null).length;
-    const percent = (answeredCount / questions.length) * 100;
-    document.getElementById("progressFill").style.width = `${percent}%`;
-  }
+      <form id="quizForm" novalidate>
+        <div id="questionsContainer"></div>
 
-  document.getElementById("quizForm").addEventListener("submit", async function(e) {
-    e.preventDefault();
+        <div class="submit-area">
+          <div class="error-banner" id="formError">
+            Barcha 22 ta savolga javob berilmagan. Belgilanmagan savolga o‘tilmoqda...
+          </div>
+          <button type="submit" class="btn" id="submitBtn">Yakunlash va yuborish</button>
+        </div>
+      </form>
+    </section>
 
-    let firstUnanswered = -1;
-    answers.forEach((val, idx) => {
-      const card = document.getElementById(`card-${idx}`);
-      if (val === null) {
-        card.classList.add("unanswered");
-        if (firstUnanswered === -1) firstUnanswered = idx;
-      } else {
-        card.classList.remove("unanswered");
+    <!-- 3-BOSQICH: YAKUNIY OYNA (NATIJA KO'RSATILMAYDI) -->
+    <section class="card hidden" id="thank-you-screen">
+      <div class="thank-you-box">
+        <div class="success-badge">✓</div>
+        <h2>Javoblaringiz qabul qilindi</h2>
+        <p>
+          So‘rovnomada ishtirok etganingiz uchun rahmat. Ma’lumotlaringiz muvaffaqiyatli saqlandi. Sahifani yopishingiz mumkin.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // GOOGLE APPS SCRIPT WEB APP URL MANZILINI SHU YERGA QO'YING:
+    const SCRIPT_URL = "SCRIPT_URL_BU_YERGA";
+
+    const questions = [
+      "Qaror qabul qilishda o‘zimni juda shoshilayotgandek his qilaman.",
+      "Barcha muqobil variantlarni sinchiklab o‘ylab ko‘rishni yoqtiraman.",
+      "Qarorlarni boshqalarga qoldirishni afzal ko‘raman.",
+      "Qaror qabul qilishdan oldin barcha salbiy oqibatlarni ko‘rib chiqishga harakat qilaman.",
+      "Qaror qabul qilishni boshlashdan oldin uzoq vaqt cho‘zaman (ortga suraman).",
+      "Qaror qabul qilayotganda mening oldimda turgan barcha variantlar haqida o‘ylashni ma’qul ko‘raman.",
+      "Qaror qabul qilishim kerak bo‘lsa ham, uni qabul qilishni kechiktiraman.",
+      "Boshqalar men uchun qaror qabul qilsa, xursand bo‘laman.",
+      "Qaror qabul qilishdan oldin o‘zim uchun eng muhim maqsadlarni aniqlab olaman.",
+      "Qaror qabul qilishda har doim ikkilanib, vaqtni cho‘zaman.",
+      "Qaror qabul qilishim kerak bo‘lganda, o‘zimni xuddi o‘ng‘aysiz ahvolga tushib qolgandek (tuzoqqa tushgandek) his qilaman.",
+      "Agar qarorni boshqa birov qabul qilishi mumkin bo‘lsa, men bunga imkon beraman.",
+      "Menimcha, tezda qilingan qarordan ko‘ra, mayda-chuyda narsalarni ham ko‘rib chiqib, keyin qaror qabul qilish yaxshiroqdir.",
+      "Qaror qabul qilganimdan keyin ham, uni amalga oshirishni ortga surishga moyilman.",
+      "Qaror qabul qilishim kerak bo‘lganda, vahimaga tushib, to‘g‘ri fikrlay olmay qolaman.",
+      "Qaror qabul qilishga majbur bo‘lsam, avval uning barcha tafsilotlarini o‘rganib chiqaman.",
+      "Qaror qabul qilishni keyinga qoldirish uchun qo‘limdan kelganini qilaman.",
+      "Men qaror qabul qilishda mas’uliyatni o‘z zimmamga olishni xohlamayman.",
+      "Qaror qabul qilishga vaqtim yetarli bo‘lmaganda, juda xavotirga tushaman.",
+      "Men biror narsaga qaror qilishdan oldin, har doim uning ijobiy va salbiy tomonlarini solishtiraman.",
+      "Agar boshqa biror kishi menga qaraganda yaxshiroq biladigan bo‘lsa, qaror qabul qilishni unga topshiraman.",
+      "Qaror qabul qilishda men juda asabiylashaman va shoshqaloqlik bilan harakat qilaman."
+    ];
+
+    const optionMeta = [
+      { value: 0, code: "0 ball", label: "Umuman to‘g‘ri kelmaydi" },
+      { value: 1, code: "1 ball", label: "Ba’zan to‘g‘ri keladi" },
+      { value: 2, code: "2 ball", label: "Juda to‘g‘ri keladi" }
+    ];
+
+    let userFullName = "";
+    const answers = new Array(questions.length).fill(null);
+
+    function startTest() {
+      const inputEl = document.getElementById("fullName");
+      const errorEl = document.getElementById("nameError");
+      const cleanedName = inputEl.value.trim().replace(/\s+/g, " ");
+
+      if (cleanedName.length < 3) {
+        errorEl.style.display = "block";
+        inputEl.focus();
+        return;
       }
-    });
 
-    if (firstUnanswered !== -1) {
-      document.getElementById("formError").style.display = "block";
-      document.getElementById(`card-${firstUnanswered}`).scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
+      errorEl.style.display = "none";
+      userFullName = cleanedName;
+
+      document.getElementById("userGreeting").textContent = userFullName;
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+
+      renderQuestions();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    document.getElementById("formError").style.display = "none";
-    const submitBtn = document.getElementById("submitBtn");
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Yuborilmoqda...";
+    function renderQuestions() {
+      const container = document.getElementById("questionsContainer");
+      container.innerHTML = "";
 
-    const totalScore = answers.reduce((sum, val) => sum + val, 0);
+      questions.forEach((text, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${index}`;
 
-    const payload = {
-      fullName: userFullName,
-      totalScore: totalScore,
-      answers: answers
-    };
+        const optionsHtml = optionMeta.map(opt => `
+          <label class="option-label" onclick="selectOption(${index}, ${opt.value}, this)">
+            <input type="radio" name="q${index}" value="${opt.value}">
+            <span class="option-code">${opt.code}</span>
+            <span class="option-text">${opt.label}</span>
+          </label>
+        `).join("");
 
-    try {
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+        card.innerHTML = `
+          <div class="question-header">
+            <span class="q-num">${index + 1}</span>
+            <div class="question-text">${text}</div>
+          </div>
+          <div class="options-grid" id="options-${index}">
+            ${optionsHtml}
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function selectOption(qIndex, value, labelEl) {
+      answers[qIndex] = value;
+
+      const card = document.getElementById(`card-${qIndex}`);
+      card.classList.remove("unanswered");
+      card.classList.add("answered");
+
+      const parent = document.getElementById(`options-${qIndex}`);
+      parent.querySelectorAll(".option-label").forEach(el => el.classList.remove("selected"));
+      labelEl.classList.add("selected");
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answeredCount = answers.filter(v => v !== null).length;
+      const total = questions.length;
+      const percent = (answeredCount / total) * 100;
+
+      document.getElementById("progressText").textContent = `${answeredCount} / ${total} javob`;
+      document.getElementById("progressFill").style.width = `${percent}%`;
+    }
+
+    document.getElementById("quizForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      let firstMissing = -1;
+      answers.forEach((val, idx) => {
+        const card = document.getElementById(`card-${idx}`);
+        if (val === null) {
+          card.classList.add("unanswered");
+          if (firstMissing === -1) firstMissing = idx;
+        } else {
+          card.classList.remove("unanswered");
+        }
       });
 
-      document.getElementById("quiz-screen").classList.add("hidden");
-      document.getElementById("thank-you-screen").classList.remove("hidden");
-    } catch (err) {
-      alert("Yuborishda xatolik yuz berdi. Internetni tekshirib qayta urinib ko‘ring.");
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Yakunlash va yuborish";
-    }
-  });
-</script>
+      const formErrorEl = document.getElementById("formError");
+      if (firstMissing !== -1) {
+        formErrorEl.style.display = "block";
+        document.getElementById(`card-${firstMissing}`).scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+        return;
+      }
 
+      formErrorEl.style.display = "none";
+
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Yuborilmoqda...";
+
+      const totalScore = answers.reduce((sum, val) => sum + val, 0);
+
+      const payload = {
+        fullName: userFullName,
+        totalScore: totalScore,
+        answers: answers,
+        questions: questions
+      };
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("thank-you-screen").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        alert("Internet ulanishida xatolik yuz berdi. Iltimos, qayta urinib ko‘ring.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Yakunlash va yuborish";
+      }
+    });
+  </script>
 </body>
 </html>
