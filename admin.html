@@ -3,11 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Test Natijalari Paneli — Excel Eksport</title>
+  <title>Test Natijalari va Statistika — Excel Eksport</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script>
+    (function loadSheetJsFallback() {
+      const cdns = [
+        "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+        "https://unpkg.com/xlsx@0.20.3/dist/xlsx.full.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"
+      ];
+      let idx = 0;
+      function tryNext() {
+        if (window.XLSX || idx >= cdns.length) return;
+        const s = document.createElement("script");
+        s.src = cdns[idx++];
+        s.async = true;
+        s.onerror = tryNext;
+        document.head.appendChild(s);
+      }
+      tryNext();
+    })();
+  </script>
   <style>
     :root {
       --bg: #eef3f9;
@@ -18,11 +36,12 @@
       --primary: #1d4ed8;
       --primary-soft: #eff6ff;
       --green: #15803d;
-      --green-bg: #f0fdf4;
-      --green-border: #bbf7d0;
+      --indigo: #4338ca;
+      --indigo-soft: #eef2ff;
       --border: #e2e8f0;
       --shadow: 0 18px 40px -15px rgba(15, 23, 42, 0.09);
       --r-xl: 20px;
+      --r-lg: 14px;
       --r-md: 11px;
     }
 
@@ -33,13 +52,16 @@
       background: var(--bg);
       color: var(--ink);
       min-height: 100vh;
-      padding: 26px 16px 48px;
+      padding: 26px 16px 56px;
     }
 
     .wrap {
       width: 100%;
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
 
     .panel {
@@ -60,7 +82,8 @@
     }
 
     h1 { font-size: clamp(20px, 3vw, 26px); font-weight: 700; margin-bottom: 4px; }
-    .sub { font-size: 14px; color: var(--ink-sub); }
+    h2 { font-size: clamp(18px, 2.4vw, 22px); font-weight: 700; margin-bottom: 4px; }
+    .sub { font-size: 14px; color: var(--ink-sub); line-height: 1.5; }
 
     .actions {
       display: flex;
@@ -74,7 +97,7 @@
       justify-content: center;
       gap: 7px;
       padding: 11px 16px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       font-family: inherit;
       border-radius: var(--r-md);
@@ -83,15 +106,23 @@
       color: var(--ink);
       cursor: pointer;
       text-decoration: none;
+      transition: transform 0.14s ease, background-color 0.15s ease;
     }
 
-    .btn:hover { background: var(--surface-soft); }
+    .btn:hover { background: var(--surface-soft); transform: translateY(-1px); }
 
     .btn-excel {
       background: linear-gradient(135deg, #166534, var(--green));
       color: #fff;
       border: none;
-      box-shadow: 0 6px 16px -4px rgba(21, 128, 61, 0.35);
+      box-shadow: 0 6px 16px -4px rgba(21, 128, 61, 0.32);
+    }
+
+    .btn-stat {
+      background: linear-gradient(135deg, #3730a3, var(--indigo));
+      color: #fff;
+      border: none;
+      box-shadow: 0 6px 16px -4px rgba(67, 56, 202, 0.30);
     }
 
     .btn-primary {
@@ -100,28 +131,29 @@
       border: none;
     }
 
-    .stats {
+    .stats-top {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 12px;
       margin-bottom: 18px;
     }
 
-    .stat {
+    .stat-card {
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--r-lg);
       padding: 14px 16px;
     }
 
-    .stat-k { font-size: 12.5px; color: var(--ink-sub); margin-bottom: 4px; }
-    .stat-v { font-size: 22px; font-weight: 700; color: var(--primary); }
+    .stat-k { font-size: 12.5px; color: var(--ink-sub); margin-bottom: 5px; }
+    .stat-v { font-size: 21px; font-weight: 700; color: var(--primary); }
 
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 16px;
+      align-items: center;
     }
 
     .search {
@@ -142,18 +174,18 @@
       width: 100%;
       overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--r-lg);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
+      font-size: 13px;
       white-space: nowrap;
     }
 
     th, td {
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
       text-align: left;
     }
@@ -162,8 +194,17 @@
       background: var(--surface-soft);
       font-weight: 700;
       color: var(--ink);
-      position: sticky;
-      top: 0;
+    }
+
+    th.scale-col {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
+
+    td.scale-val {
+      font-weight: 700;
+      color: var(--indigo);
+      background: #fafbff;
     }
 
     tr:last-child td { border-bottom: none; }
@@ -171,14 +212,52 @@
 
     .empty {
       text-align: center;
-      padding: 36px 16px;
+      padding: 34px 16px;
       color: var(--ink-sub);
+      font-size: 14px;
+    }
+
+    .scale-notes {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .note-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 16px;
+    }
+
+    .note-title {
       font-size: 14.5px;
+      font-weight: 700;
+      color: var(--indigo);
+      margin-bottom: 6px;
+    }
+
+    .note-text {
+      font-size: 13px;
+      color: var(--ink-sub);
+      line-height: 1.55;
+    }
+
+    .status-note {
+      font-size: 12.5px;
+      color: var(--ink-sub);
+      margin-top: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .stats-top { grid-template-columns: repeat(2, 1fr); }
+      .scale-notes { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 640px) {
       .panel { padding: 18px 14px; border-radius: 16px; }
-      .stats { grid-template-columns: 1fr; }
+      .stats-top { grid-template-columns: 1fr; }
       .actions { width: 100%; }
       .btn { flex: 1; }
     }
@@ -186,14 +265,15 @@
 </head>
 <body>
   <div class="wrap">
+    <!-- YUQORI BLOK: ISHTIROKCHILAR JAVOBLARI VA SHKALALAR BALLI -->
     <section class="panel">
       <div class="top-bar">
         <div>
-          <h1>Test Javoblari Boshqaruv Paneli</h1>
-          <p class="sub">22 ta savol natijalari va Excel (.xlsx) formatida yuklab olish</p>
+          <h1>Test Javoblari va Shkalalar Natijasi</h1>
+          <p class="sub">Ishtirokchilar javoblari, Hushyorlik va Mas’uliyatdan qochish ballari hamda Excel (.xlsx) eksport</p>
         </div>
         <div class="actions">
-          <button type="button" class="btn btn-excel" onclick="exportToExcel()">Excel (.xlsx) yuklab olish</button>
+          <button type="button" class="btn btn-excel" onclick="downloadResultsExcel()">Javoblarni Excel’ga yuklash</button>
           <button type="button" class="btn btn-primary" onclick="loadAllData()">Yangilash</button>
           <a
             class="btn"
@@ -204,31 +284,87 @@
         </div>
       </div>
 
-      <div class="stats">
-        <div class="stat">
+      <div class="stats-top">
+        <div class="stat-card">
           <div class="stat-k">Jami ishtirokchilar</div>
-          <div class="stat-v" id="totalCount">0</div>
+          <div class="stat-v" id="mTotalCount">0</div>
         </div>
-        <div class="stat">
+        <div class="stat-card">
           <div class="stat-k">O‘rtacha umumiy ball</div>
-          <div class="stat-v" id="avgScore">0</div>
+          <div class="stat-v" id="mAvgTotal">0</div>
         </div>
-        <div class="stat">
-          <div class="stat-k">Eng yuqori ball (max 44)</div>
-          <div class="stat-v" id="maxScore">0</div>
+        <div class="stat-card">
+          <div class="stat-k">O‘rtacha Hushyorlik</div>
+          <div class="stat-v" id="mAvgVigilance">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-k">O‘rtacha Mas’uliyatdan qochish</div>
+          <div class="stat-v" id="mAvgBuckpass">0</div>
         </div>
       </div>
 
       <div class="toolbar">
-        <input type="text" class="search" id="searchInput" placeholder="Ism yoki familiya bo‘yicha qidirish..." oninput="renderTable()">
+        <input
+          type="text"
+          class="search"
+          id="searchInput"
+          placeholder="Ism yoki familiya bo‘yicha qidirish..."
+          oninput="renderAll()"
+        >
       </div>
 
       <div class="table-wrap">
         <table>
           <thead>
-            <tr id="tableHead"></tr>
+            <tr id="resultsHead"></tr>
           </thead>
-          <tbody id="tableBody"></tbody>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+      <div class="status-note" id="syncStatus">Ma’lumotlar yuklanmoqda...</div>
+    </section>
+
+    <!-- PASTKI BLOK: SHKALALAR BO'YICHA STATISTIKA VA YUKLAB OLISH -->
+    <section class="panel" id="statistics-section">
+      <div class="top-bar">
+        <div>
+          <h2>Shkalalar Bo‘yicha Statistika</h2>
+          <p class="sub">Hushyorlik va Mas’uliyatdan qochish ko‘rsatkichlari bo‘yicha umumiy statistika va Excel eksporti</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-stat" onclick="downloadStatisticsExcel()">Statistikani Excel’ga yuklash</button>
+        </div>
+      </div>
+
+      <div class="scale-notes">
+        <div class="note-box">
+          <div class="note-title">Hushyorlik (Vigilance) — Savollar: 2, 4, 6, 9, 13, 16, 20</div>
+          <div class="note-text">
+            Ko‘rsatilgan 7 ta savol ballari yig‘indisi hisoblanadi (har bir savol 0–2 ball). Yuqori ball mantiqiy, tahliliy va puxta qaror qabul qilishga moyillikni anglatadi.
+          </div>
+        </div>
+        <div class="note-box">
+          <div class="note-title">Mas’uliyatdan qochish (Buck-passing) — Savollar: 3, 8, 12, 18, 21</div>
+          <div class="note-text">
+            Ko‘rsatilgan 5 ta savol ballari yig‘indisi hisoblanadi (har bir savol 0–2 ball). Yuqori ball qaror qabul qilishni boshqalarga yuklash yoki javobgarlikdan chetlanishni anglatadi.
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ko‘rsatkich / Shkala</th>
+              <th>Savollar (1-indeks)</th>
+              <th>Ishtirokchilar soni</th>
+              <th>Yig‘indi ball</th>
+              <th>O‘rtacha ball</th>
+              <th>Minimal ball</th>
+              <th>Maksimal ball</th>
+            </tr>
+          </thead>
+          <tbody id="statsBody"></tbody>
         </table>
       </div>
     </section>
@@ -238,7 +374,37 @@
     const STORAGE_KEY = "psixologik_test_submissions_v1";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1qA5xFNxZFhffR4KSyAa0_FPckCl6b_J3XV_5C3Gr-TY/export?format=csv&gid=0";
 
+    // Savol raqamlari 1-dan 22-gacha (massiv indeksi = savolRaqami - 1)
+    const VIGILANCE_ITEMS = [2, 4, 6, 9, 13, 16, 20];
+    const BUCKPASS_ITEMS = [3, 8, 12, 18, 21];
+
     let records = [];
+
+    function calcScaleScore(answers, itemNumbers) {
+      if (!Array.isArray(answers)) return 0;
+      return itemNumbers.reduce((sum, qNum) => {
+        const val = Number(answers[qNum - 1]);
+        return sum + (Number.isFinite(val) ? val : 0);
+      }, 0);
+    }
+
+    function enrichRecord(r) {
+      const ans = Array.isArray(r.answers) ? r.answers : [];
+      const vigilanceScore = calcScaleScore(ans, VIGILANCE_ITEMS);
+      const buckpassScore = calcScaleScore(ans, BUCKPASS_ITEMS);
+      const computedTotal = ans.some(v => v !== "" && v !== null && v !== undefined && Number.isFinite(Number(v)))
+        ? ans.reduce((s, v) => s + (Number.isFinite(Number(v)) ? Number(v) : 0), 0)
+        : Number(r.totalScore || 0);
+
+      return {
+        timestamp: r.timestamp || "",
+        fullName: r.fullName || "Noma'lum",
+        totalScore: Number.isFinite(Number(r.totalScore)) && r.totalScore !== "" ? Number(r.totalScore) : computedTotal,
+        vigilanceScore,
+        buckpassScore,
+        answers: ans
+      };
+    }
 
     function parseCsvLine(line) {
       const result = [];
@@ -266,51 +432,56 @@
 
     async function fetchSheetRecords() {
       try {
-        const res = await fetch(SHEET_CSV_URL);
-        if (!res.ok) return [];
+        const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+        if (!res.ok) return { rows: [], ok: false };
         const text = await res.text();
-        if (!text || text.trim().startsWith("<!DOCTYPE")) return [];
+        if (!text || text.trim().startsWith("<!DOCTYPE") || text.trim().startsWith("<html")) {
+          return { rows: [], ok: false };
+        }
         const lines = text.trim().split(/\r?\n/);
-        if (lines.length < 2) return [];
+        if (lines.length < 2) return { rows: [], ok: true };
+
         const rows = [];
         for (let i = 1; i < lines.length; i++) {
           const cols = parseCsvLine(lines[i]);
           if (cols.length < 3) continue;
           const ans = [];
           for (let j = 3; j < 25; j++) {
-            const num = Number(cols[j]);
-            ans.push(Number.isFinite(num) ? num : "");
+            const raw = cols[j];
+            const num = Number(raw);
+            ans.push(raw !== undefined && raw !== "" && Number.isFinite(num) ? num : "");
           }
-          rows.push({
+          rows.push(enrichRecord({
             timestamp: cols[0] || "",
             fullName: cols[1] || "Noma'lum",
             totalScore: Number(cols[2] || 0),
             answers: ans
-          });
+          }));
         }
-        return rows;
+        return { rows, ok: true };
       } catch (e) {
-        return [];
+        return { rows: [], ok: false };
       }
     }
 
     function getLocalRecords() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(raw) ? raw.map(enrichRecord) : [];
       } catch (e) {
         return [];
       }
     }
 
     async function loadAllData() {
-      const sheetRows = await fetchSheetRecords();
+      document.getElementById("syncStatus").textContent = "Ma’lumotlar yangilanmoqda...";
+      const sheetRes = await fetchSheetRecords();
       const localRows = getLocalRecords();
 
       const seen = new Set();
       const merged = [];
-
-      [...sheetRows, ...localRows].forEach(r => {
-        const key = `${r.timestamp}|${r.fullName}|${r.totalScore}`;
+      [...sheetRes.rows, ...localRows].forEach(r => {
+        const key = `${r.timestamp}|${r.fullName}|${r.totalScore}|${r.answers.join(",")}`;
         if (!seen.has(key)) {
           seen.add(key);
           merged.push(r);
@@ -318,28 +489,27 @@
       });
 
       records = merged;
-      updateStats();
-      renderTable();
+      document.getElementById("syncStatus").textContent = sheetRes.ok
+        ? `Google Sheets va brauzer ma’lumotlari sinxronlandi (${records.length} ta yozuv).`
+        : `Brauzerdagi saqlangan ma’lumotlar ko‘rsatilmoqda (${records.length} ta yozuv). Google Sheets’dan avtomatik o‘qish uchun jadvalga "Anyone with the link → Viewer" ruxsatini bering.`;
+
+      renderAll();
     }
 
-    function updateStats() {
-      document.getElementById("totalCount").textContent = records.length;
-      if (!records.length) {
-        document.getElementById("avgScore").textContent = "0";
-        document.getElementById("maxScore").textContent = "0";
-        return;
+    function buildResultsHeader() {
+      const head = document.getElementById("resultsHead");
+      const baseCols = [
+        { label: "№", cls: "" },
+        { label: "Sana va vaqt", cls: "" },
+        { label: "Ism va familiya", cls: "" },
+        { label: "Umumiy ball", cls: "" },
+        { label: "Hushyorlik", cls: "scale-col" },
+        { label: "Mas’uliyatdan qochish", cls: "scale-col" }
+      ];
+      for (let i = 1; i <= 22; i++) {
+        baseCols.push({ label: `S${i}`, cls: "" });
       }
-      const sum = records.reduce((acc, r) => acc + Number(r.totalScore || 0), 0);
-      const max = Math.max(...records.map(r => Number(r.totalScore || 0)));
-      document.getElementById("avgScore").textContent = (sum / records.length).toFixed(1);
-      document.getElementById("maxScore").textContent = max;
-    }
-
-    function buildHeaders() {
-      const head = document.getElementById("tableHead");
-      const cols = ["№", "Sana va vaqt", "Ism va familiya", "Umumiy ball"];
-      for (let i = 1; i <= 22; i++) cols.push(`S${i}`);
-      head.innerHTML = cols.map(c => `<th>${c}</th>`).join("");
+      head.innerHTML = baseCols.map(c => `<th class="${c.cls}">${c.label}</th>`).join("");
     }
 
     function formatDate(iso) {
@@ -348,54 +518,192 @@
       return isNaN(d.getTime()) ? iso : d.toLocaleString("uz-UZ");
     }
 
-    function renderTable() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = records.filter(r => (r.fullName || "").toLowerCase().includes(q));
-      const tbody = document.getElementById("tableBody");
-
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="26" class="empty">Hozircha ko‘rsatiladigan javoblar topilmadi.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map((r, idx) => {
-        const ansCells = Array.from({ length: 22 }, (_, i) => `<td>${r.answers && r.answers[i] !== undefined ? r.answers[i] : ""}</td>`).join("");
-        return `
-          <tr>
-            <td>${idx + 1}</td>
-            <td>${formatDate(r.timestamp)}</td>
-            <td><b>${r.fullName}</b></td>
-            <td><b>${r.totalScore}</b></td>
-            ${ansCells}
-          </tr>
-        `;
-      }).join("");
+    function computeMetricStats(list, getter) {
+      const n = list.length;
+      if (!n) return { count: 0, sum: 0, avg: "0.00", min: 0, max: 0 };
+      const vals = list.map(getter);
+      const sum = vals.reduce((a, b) => a + b, 0);
+      return {
+        count: n,
+        sum,
+        avg: (sum / n).toFixed(2),
+        min: Math.min(...vals),
+        max: Math.max(...vals)
+      };
     }
 
-    function exportToExcel() {
-      if (!records.length) {
-        alert("Eksport qilish uchun javoblar mavjud emas.");
+    function renderAll() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = records.filter(r => (r.fullName || "").toLowerCase().includes(query));
+
+      const totStats = computeMetricStats(filtered, r => Number(r.totalScore || 0));
+      const vigStats = computeMetricStats(filtered, r => Number(r.vigilanceScore || 0));
+      const buckStats = computeMetricStats(filtered, r => Number(r.buckpassScore || 0));
+
+      document.getElementById("mTotalCount").textContent = totStats.count;
+      document.getElementById("mAvgTotal").textContent = totStats.avg;
+      document.getElementById("mAvgVigilance").textContent = vigStats.avg;
+      document.getElementById("mAvgBuckpass").textContent = buckStats.avg;
+
+      const tbody = document.getElementById("resultsBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="28" class="empty">Hozircha javoblar topilmadi.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map((r, idx) => {
+          const ansCells = Array.from({ length: 22 }, (_, i) => {
+            const v = r.answers[i];
+            return `<td>${v !== undefined && v !== "" ? v : ""}</td>`;
+          }).join("");
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td>${formatDate(r.timestamp)}</td>
+              <td><b>${r.fullName}</b></td>
+              <td><b>${r.totalScore}</b></td>
+              <td class="scale-val">${r.vigilanceScore}</td>
+              <td class="scale-val">${r.buckpassScore}</td>
+              ${ansCells}
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const statRows = [
+        {
+          name: "Umumiy ball (22 savol)",
+          items: "1 – 22",
+          s: totStats
+        },
+        {
+          name: "Hushyorlik (Vigilance)",
+          items: VIGILANCE_ITEMS.join(", "),
+          s: vigStats
+        },
+        {
+          name: "Mas’uliyatdan qochish (Buck-passing)",
+          items: BUCKPASS_ITEMS.join(", "),
+          s: buckStats
+        }
+      ];
+
+      document.getElementById("statsBody").innerHTML = statRows.map(row => `
+        <tr>
+          <td><b>${row.name}</b></td>
+          <td>${row.items}</td>
+          <td>${row.s.count}</td>
+          <td>${row.s.sum}</td>
+          <td><b>${row.s.avg}</b></td>
+          <td>${row.s.min}</td>
+          <td>${row.s.max}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportAoAtoExcel(aoa, sheetName, filename) {
+      if (window.XLSX && typeof window.XLSX.utils !== "undefined") {
+        const ws = window.XLSX.utils.aoa_to_sheet(aoa);
+        const wb = window.XLSX.utils.book_new();
+        window.XLSX.utils.book_append_sheet(wb, ws, sheetName);
+        window.XLSX.writeFile(wb, filename);
         return;
       }
 
-      const headers = ["Sana va vaqt", "Ism va familiya", "Umumiy ball"];
+      // Agar tashqi kutubxona yuklanmasa, Excel (.xls) jadval faylini to'g'ridan-to'g'ri yuklab beradi
+      const escapeXml = v => String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+      const rowsHtml = aoa.map(r =>
+        "<tr>" + r.map(c => `<td>${escapeXml(c)}</td>`).join("") + "</tr>"
+      ).join("");
+
+      const htmlContent =
+        '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+        'xmlns:x="urn:schemas-microsoft-com:office:excel" ' +
+        'xmlns="http://www.w3.org/TR/REC-html40">' +
+        '<head><meta charset="UTF-8"></head>' +
+        `<body><table>${rowsHtml}</table></body></html>`;
+
+      const blob = new Blob(["\ufeff" + htmlContent], {
+        type: "application/vnd.ms-excel;charset=utf-8;"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename.replace(/\.xlsx$/i, ".xls");
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadResultsExcel() {
+      if (!records.length) {
+        alert("Yuklab olish uchun javoblar mavjud emas.");
+        return;
+      }
+
+      const headers = [
+        "№",
+        "Sana va vaqt",
+        "Ism va familiya",
+        "Umumiy ball",
+        "Hushyorlik (2,4,6,9,13,16,20)",
+        "Mas'uliyatdan qochish (3,8,12,18,21)"
+      ];
       for (let i = 1; i <= 22; i++) headers.push(`S${i}`);
 
-      const rows = records.map(r => {
-        const row = [formatDate(r.timestamp), r.fullName, Number(r.totalScore || 0)];
+      const rows = records.map((r, idx) => {
+        const row = [
+          idx + 1,
+          formatDate(r.timestamp),
+          r.fullName,
+          Number(r.totalScore || 0),
+          Number(r.vigilanceScore || 0),
+          Number(r.buckpassScore || 0)
+        ];
         for (let i = 0; i < 22; i++) {
-          row.push(r.answers && r.answers[i] !== undefined ? r.answers[i] : "");
+          const v = r.answers[i];
+          row.push(v !== undefined && v !== "" ? Number(v) : "");
         }
         return row;
       });
 
-      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Natijalar");
-      XLSX.writeFile(wb, "psixologik_test_natijalari.xlsx");
+      exportAoAtoExcel([headers, ...rows], "Natijalar", "psixologik_test_natijalari.xlsx");
     }
 
-    buildHeaders();
+    function downloadStatisticsExcel() {
+      if (!records.length) {
+        alert("Statistika shakllantirish uchun javoblar mavjud emas.");
+        return;
+      }
+
+      const totStats = computeMetricStats(records, r => Number(r.totalScore || 0));
+      const vigStats = computeMetricStats(records, r => Number(r.vigilanceScore || 0));
+      const buckStats = computeMetricStats(records, r => Number(r.buckpassScore || 0));
+
+      const headers = [
+        "Ko'rsatkich / Shkala",
+        "Savollar",
+        "Ishtirokchilar soni",
+        "Yig'indi ball",
+        "O'rtacha ball",
+        "Minimal ball",
+        "Maksimal ball"
+      ];
+
+      const rows = [
+        ["Umumiy ball (22 savol)", "1-22", totStats.count, totStats.sum, Number(totStats.avg), totStats.min, totStats.max],
+        ["Hushyorlik (Vigilance)", "2, 4, 6, 9, 13, 16, 20", vigStats.count, vigStats.sum, Number(vigStats.avg), vigStats.min, vigStats.max],
+        ["Mas'uliyatdan qochish (Buck-passing)", "3, 8, 12, 18, 21", buckStats.count, buckStats.sum, Number(buckStats.avg), buckStats.min, buckStats.max]
+      ];
+
+      exportAoAtoExcel([headers, ...rows], "Statistika", "psixologik_test_statistika.xlsx");
+    }
+
+    buildResultsHeader();
     loadAllData();
   </script>
 </body>
